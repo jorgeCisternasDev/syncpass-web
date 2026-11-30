@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import Eventos from './pages/Eventos'
 import Login from './pages/Login'
 import Proyectos from './pages/Proyectos'
+import Registro from './pages/Registro'
 import Usuarios from './pages/Usuarios'
 
 function Guard({ children, role }: { children: ReactNode; role?: string }) {
@@ -31,6 +32,7 @@ export default function App() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/registro" component={Registro} />
       <Route path="/">
         <Guard>
           <Dashboard />

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useLocation } from 'wouter'
+import { useLocation, Link } from 'wouter'
 import { useAuth } from '../auth'
 
 export default function Login() {
@@ -67,6 +67,8 @@ export default function Login() {
         <footer className="muted small">
           Demo local: coordinador@syncpass.cl / Coord.2026 · monitor@syncpass.cl / Monitor.2026 ·
           asistente@syncpass.cl / Asist.2026
+          <br />
+          ¿No tienes cuenta? <Link href="/registro">Crear cuenta</Link>
         </footer>
       </section>
     </main>

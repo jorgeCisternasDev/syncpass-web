@@ -30,6 +30,12 @@ export interface RegistroPayload {
   roles: string[]
 }
 
+export interface RegistroPublicoPayload {
+  nombre: string
+  email: string
+  password: string
+}
+
 export interface Proyecto {
   proyectoId: number
   titulo: string
@@ -114,6 +120,13 @@ export const api = {
 
   registrar: (payload: RegistroPayload) =>
     request<Usuario>('/auth/registro', { method: 'POST', body: JSON.stringify(payload) }),
+
+  registroPublico: (payload: RegistroPublicoPayload) =>
+    request<LoginResponse>(
+      '/auth/registro-publico',
+      { method: 'POST', body: JSON.stringify(payload) },
+      false,
+    ),
 
   resumen: () =>
     request<{ usuarios: number; eventos: number; asistencias: number; encuestas: number }>(
