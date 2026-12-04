@@ -81,7 +81,7 @@ npm run test:coverage
 ```
 
 - **25 pruebas, 0 fallos** (9 archivos).
-- **51 % de líneas** (178/349), umbral 30 % en `vitest.config.ts`.
+- **55,3 % de líneas** (178/349), umbral 30 % en `vitest.config.ts`.
 - Reporte HTML: `coverage/index.html`.
 
 Detalle: [docs/pruebas-web.md](docs/pruebas-web.md).
