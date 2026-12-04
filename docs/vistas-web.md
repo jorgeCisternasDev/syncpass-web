@@ -5,6 +5,7 @@
 | Ruta | Acceso | Datos | Estados visibles |
 | --- | --- | --- | --- |
 | `/login` | Público | `POST /api/auth/login` | Carga con botón deshabilitado; error; credenciales inválidas |
+| `/registro` | Público | `POST /api/auth/registro-publico` | Carga, error, credenciales válidas |
 | `/` | Sesión | `GET /api/dashboard/resumen` | Carga (`…`), error silencioso, totales |
 | `/usuarios` | Coordinador | `GET /api/usuarios` | Carga, error, lista, alta, feedback |
 | `/proyectos` | Sesión | `GET /api/proyectos` | Carga, error, vacío, formulario y acciones por rol |
@@ -15,6 +16,7 @@
 ```mermaid
 flowchart LR
   login["/login"] -->|token valido| home["/"]
+  registro["/registro"] -->|cuenta creada| login
   home --> usuarios["/usuarios<br/>solo Coordinador"]
   home --> proyectos["/proyectos"]
   home --> eventos["/eventos"]
@@ -30,6 +32,7 @@ flowchart LR
 ## Comportamiento por pantalla
 
 - **Login:** muestra el mensaje del servidor y no guarda token si falla.
+- **Registro:** crea un Asistente y vuelve al login; no inicia sesión.
 - **Dashboard:** si el resumen falla, deja los totales en guion y conserva la sesión.
 - **Usuarios:** Coordinador ve alta, baja, alta de nuevo y eliminación; Monitor ve solo la lista y un aviso.
 - **Proyectos:** formulario para crear o editar; lista vacía con texto guía; Monitor sin botones de escritura.
