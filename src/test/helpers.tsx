@@ -1,7 +1,8 @@
+import { MantineProvider } from '@mantine/core'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { Router } from 'wouter'
-import { AuthProvider } from '../auth'
+import { AuthProvider } from '../domain/auth'
 
 export function makeToken(payload: Record<string, unknown>): string {
   return `header.${btoa(JSON.stringify(payload))}.signature`
@@ -36,9 +37,11 @@ export function renderWithAuth(
   }
 
   return render(
-    <AuthProvider>
-      <Router>{ui}</Router>
-    </AuthProvider>,
+    <MantineProvider defaultColorScheme="dark">
+      <AuthProvider>
+        <Router>{ui}</Router>
+      </AuthProvider>
+    </MantineProvider>,
   )
 }
 

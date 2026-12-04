@@ -17,7 +17,7 @@ En producción el panel se sirve desde el mismo Spring Boot que la API; el build
 
 ## Stack
 
-React 19 · TypeScript · Vite 8 · wouter (routing) · CSS propio.
+React 19 · TypeScript · Vite 8 · wouter (routing) · Mantine 9 (UI lib) · Atomic Design · CSS propio de layout.
 
 ## Correr
 
@@ -38,6 +38,18 @@ La URL de la API sale de `VITE_API_URL` (por defecto `http://localhost:8080/api`
   `VITE_API_URL=https://syncpass-production.up.railway.app/api`, o `VITE_API_URL=/api` si el panel
   se sirve desde el mismo Spring Boot.
 - No se versionan secretos. La URL de la API no es un secreto, pero debe ser la del entorno correcto.
+
+## Arquitectura en capas y Atomic Design
+
+- `src/data/api.ts`: cliente HTTP, tipos del contrato y manejo de errores.
+- `src/domain/auth.tsx` y `src/domain/catalogo.ts`: sesión, roles, validaciones y conversión de formularios.
+- `src/ui/atoms`: `Button`, `Input`, `Select`, `Textarea`, `Card`, `Badge` y `Table` sobre Mantine.
+- `src/ui/molecules`: `FormField`, `StatCard` y `PageHeader`.
+- `src/ui/organisms`: `Nav` y `DataTable`.
+- `src/ui/templates`: `AppShell` y `AuthShell`.
+- `src/pages`: pantallas; `src/app`: rutas y guard.
+
+La UI lib es **Mantine 9** (`@mantine/core`) y el layout conserva el CSS propio del panel.
 
 ## Rutas
 
@@ -68,7 +80,7 @@ npm run build
 npm run test:coverage
 ```
 
-- **22 pruebas, 0 fallos** (8 archivos).
+- **25 pruebas, 0 fallos** (9 archivos).
 - **51 % de líneas** (178/349), umbral 30 % en `vitest.config.ts`.
 - Reporte HTML: `coverage/index.html`.
 

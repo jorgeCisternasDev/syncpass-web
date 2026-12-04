@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useAuth } from '../auth'
-import type { Evento, Proyecto } from '../api'
-import Nav from '../components/Nav'
+import { useAuth } from '../domain/auth'
+import type { Evento, Proyecto } from '../data/api'
 import {
   borrarEvento,
   eventoAForm,
@@ -12,8 +11,9 @@ import {
   listarEventos,
   listarProyectos,
   puedeEditarCatalogo,
-} from '../catalogo'
-import type { EventoForm } from '../catalogo'
+} from '../domain/catalogo'
+import type { EventoForm } from '../domain/catalogo'
+import { AppShell, Button, Card, DataTable, FormField, Select } from '../ui'
 
 export default function Eventos() {
   const { user } = useAuth()
@@ -59,9 +59,7 @@ export default function Eventos() {
   }, [cargarProyectos])
 
   useEffect(() => {
-    setForm((actual) =>
-      actual.proyectoId === proyectoId ? actual : { ...actual, proyectoId },
-    )
+    setForm((actual) => actual.proyectoId === proyectoId ? actual : { ...actual, proyectoId })
   }, [proyectoId])
 
   useEffect(() => {
@@ -130,118 +128,45 @@ export default function Eventos() {
   }
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Catálogo</p>
-          <h1>Eventos</h1>
-        </div>
-        <Nav />
-      </header>
-
+    <AppShell eyebrow="Catálogo" title="Eventos">
       {error && <p className="error">{error}</p>}
       {ok && <p className="ok">{ok}</p>}
 
-      <section className="card">
-        <label>
-          Proyecto
-          <select value={proyectoId} onChange={(event) => seleccionarProyecto(event.target.value)}>
-            {proyectos.length === 0 && <option value="">Sin proyectos</option>}
-            {proyectos.map((proyecto) => (
-              <option key={proyecto.proyectoId} value={String(proyecto.proyectoId)}>
-                {proyecto.titulo}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <Card>
+        <Select
+          label="Proyecto"
+          data={[{ value: '', label: 'Sin proyectos' }, ...proyectos.map((p) => ({ value: String(p.proyectoId), label: p.titulo }))]}
+          value={proyectoId}
+          onChange={(event) => seleccionarProyecto(event.target.value)}
+        />
+      </Card>
 
       {puedeEditar && proyectoSeleccionado ? (
-        <section className="card">
+        <Card>
           <h2>{editandoId == null ? 'Nuevo evento' : 'Editar evento'}</h2>
           <form className="form-grid" onSubmit={onSubmit}>
-            <label>
-              Nombre
-              <input
-                value={form.nombre}
-                onChange={(event) => actualizar('nombre', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Fecha y hora
-              <input
-                type="datetime-local"
-                value={form.fechaHora}
-                onChange={(event) => actualizar('fechaHora', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Cupos máximos
-              <input
-                type="number"
-                min={1}
-                value={form.cuposMax}
-                onChange={(event) => actualizar('cuposMax', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Recinto
-              <input
-                value={form.recinto}
-                onChange={(event) => actualizar('recinto', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Radio (metros)
-              <input
-                type="number"
-                min={1}
-                value={form.radioMetros}
-                onChange={(event) => actualizar('radioMetros', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Latitud
-              <input
-                type="number"
-                step="any"
-                value={form.latitud}
-                onChange={(event) => actualizar('latitud', event.target.value)}
-                placeholder="-33.05"
-              />
-            </label>
-            <label>
-              Longitud
-              <input
-                type="number"
-                step="any"
-                value={form.longitud}
-                onChange={(event) => actualizar('longitud', event.target.value)}
-                placeholder="-71.61"
-              />
-            </label>
+            <FormField label="Nombre" value={form.nombre} onChange={(event) => actualizar('nombre', event.target.value)} required />
+            <FormField label="Fecha y hora" type="datetime-local" value={form.fechaHora} onChange={(event) => actualizar('fechaHora', event.target.value)} required />
+            <FormField label="Cupos máximos" type="number" min={1} value={form.cuposMax} onChange={(event) => actualizar('cuposMax', event.target.value)} required />
+            <FormField label="Recinto" value={form.recinto} onChange={(event) => actualizar('recinto', event.target.value)} required />
+            <FormField label="Radio (metros)" type="number" min={1} value={form.radioMetros} onChange={(event) => actualizar('radioMetros', event.target.value)} required />
+            <FormField label="Latitud" type="number" step="any" value={form.latitud} onChange={(event) => actualizar('latitud', event.target.value)} placeholder="-33.05" />
+            <FormField label="Longitud" type="number" step="any" value={form.longitud} onChange={(event) => actualizar('longitud', event.target.value)} placeholder="-71.61" />
             <div className="row form-actions">
-              <button type="submit">{editandoId == null ? 'Crear evento' : 'Guardar cambios'}</button>
+              <Button type="submit">{editandoId == null ? 'Crear evento' : 'Guardar cambios'}</Button>
               {editandoId != null && (
-                <button type="button" className="ghost" onClick={cancelarEdicion}>
-                  Cancelar
-                </button>
+                <Button type="button" variant="subtle" onClick={cancelarEdicion}>Cancelar</Button>
               )}
             </div>
           </form>
-        </section>
+        </Card>
       ) : (
         !puedeEditar && (
           <p className="muted">Solo el rol Coordinador puede crear, editar o eliminar eventos.</p>
         )
       )}
 
-      <section className="card">
+      <Card>
         <h2>Eventos del proyecto</h2>
         {cargando ? (
           <p className="muted">Cargando…</p>
@@ -251,45 +176,26 @@ export default function Eventos() {
           <p className="muted">Este proyecto todavía no tiene eventos.</p>
         ) : (
           <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Fecha y hora</th>
-                  <th>Cupos</th>
-                  <th>Recinto</th>
-                  <th>Radio</th>
-                  {puedeEditar && <th />}
+            <DataTable headers={['Nombre', 'Fecha y hora', 'Cupos', 'Recinto', 'Radio', ...(puedeEditar ? [''] : [])]}>
+              {eventos.map((evento) => (
+                <tr key={evento.eventoId}>
+                  <td>{evento.nombre}</td>
+                  <td>{formatearFechaHora(evento.fechaHora)}</td>
+                  <td>{evento.cuposMax}</td>
+                  <td>{evento.recinto}</td>
+                  <td>{evento.radioMetros} m</td>
+                  {puedeEditar && (
+                    <td className="row">
+                      <Button variant="subtle" size="xs" onClick={() => editar(evento)}>Editar</Button>
+                      <Button variant="subtle" color="red" size="xs" onClick={() => void eliminar(evento)}>Eliminar</Button>
+                    </td>
+                  )}
                 </tr>
-              </thead>
-              <tbody>
-                {eventos.map((evento) => (
-                  <tr key={evento.eventoId}>
-                    <td>{evento.nombre}</td>
-                    <td>{formatearFechaHora(evento.fechaHora)}</td>
-                    <td>{evento.cuposMax}</td>
-                    <td>{evento.recinto}</td>
-                    <td>{evento.radioMetros} m</td>
-                    {puedeEditar && (
-                      <td className="row">
-                        <button className="ghost small" onClick={() => editar(evento)}>
-                          Editar
-                        </button>
-                        <button
-                          className="ghost small danger"
-                          onClick={() => void eliminar(evento)}
-                        >
-                          Eliminar
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              ))}
+            </DataTable>
           </div>
         )}
-      </section>
-    </main>
+      </Card>
+    </AppShell>
   )
 }

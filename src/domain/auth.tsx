@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, clearTokens, decodeSession, getToken, setTokens } from './api'
-import type { SessionUser } from './api'
+import { api, clearTokens, decodeSession, getToken, setTokens } from '../data/api'
+import type { SessionUser } from '../data/api'
 
 interface AuthContextValue {
   user: SessionUser | null

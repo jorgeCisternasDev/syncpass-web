@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeSession } from './api'
+import { decodeSession } from './data/api'
 
 function token(payload: Record<string, unknown>): string {
   const body = btoa(JSON.stringify(payload))

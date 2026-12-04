@@ -28,17 +28,22 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph web["Panel web"]
-    app["App.tsx<br/>rutas y guard"]
-    auth["auth.tsx<br/>sesion y rol"]
-    apiClient["api.ts<br/>cliente HTTP"]
-    pages["Paginas<br/>Login, Dashboard,<br/>Usuarios, Proyectos, Eventos"]
+    app["app/App.tsx<br/>rutas y guard"]
+    auth["domain/auth.tsx<br/>sesion y rol"]
+    domain["domain/catalogo.ts<br/>reglas y formularios"]
+    apiClient["data/api.ts<br/>cliente HTTP"]
+    ui["ui/atoms · molecules<br/>organisms · templates<br/>Mantine 9"]
+    pages["pages<br/>Login, Dashboard,<br/>Usuarios, Proyectos, Eventos"]
   end
   api["API REST"]
   storage[("localStorage<br/>accessToken y refreshToken")]
 
   app --> auth
   auth --> storage
-  pages --> apiClient
+  pages --> ui
+  pages --> domain
+  domain --> apiClient
+  ui --> pages
   apiClient -->|"Bearer JWT"| api
 ```
 
@@ -46,15 +51,25 @@ flowchart LR
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `src/App.tsx` | Rutas con `wouter` y `Guard` que redirige sin sesión o sin rol |
-| `src/auth.tsx` | `AuthProvider`, decodifica el JWT y expone `user`, `hasRole` y `login/logout` |
-| `src/api.ts` | Cliente `fetch`, tipos del contrato y manejo de errores |
+| `src/app/App.tsx` | Rutas con `wouter` y `Guard` que redirige sin sesión o sin rol |
+| `src/domain/auth.tsx` | `AuthProvider`, decodifica el JWT y expone `user`, `hasRole` y `login/logout` |
+| `src/data/api.ts` | Cliente `fetch`, tipos del contrato y manejo de errores |
+| `src/ui/*` | Atomic Design: átomos, moléculas, organismos y plantillas sobre Mantine 9 |
+| `src/domain/catalogo.ts` | Validaciones y conversión de formularios |
 | `src/pages/Login.tsx` | Formulario y estados de carga/error |
 | `src/pages/Dashboard.tsx` | Totales de la API |
 | `src/pages/Usuarios.tsx` | Alta, baja, alta de nuevo y eliminación (Coordinador) |
 | `src/pages/Proyectos.tsx` | CRUD de proyectos (escritura solo Coordinador) |
 | `src/pages/Eventos.tsx` | CRUD de eventos por proyecto (escritura solo Coordinador) |
-| `src/catalogo.ts` | Validaciones y conversión de formularios |
+
+
+## Capas y Atomic Design
+
+- **Capa de datos:** `src/data/api.ts`.
+- **Capa de dominio:** `src/domain/auth.tsx` y `src/domain/catalogo.ts`.
+- **Capa de UI:** `src/ui/atoms` (Mantine), `molecules`, `organisms` y `templates`.
+- **Pantallas:** `src/pages`; **aplicación:** `src/app`.
+- **UI lib:** Mantine 9; el layout mantiene el CSS propio del panel.
 
 ## Sesión y roles
 

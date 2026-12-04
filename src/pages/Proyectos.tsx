@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useAuth } from '../auth'
-import type { Proyecto } from '../api'
-import Nav from '../components/Nav'
+import { useAuth } from '../domain/auth'
+import type { Proyecto } from '../data/api'
 import {
   borrarProyecto,
   ESTADOS_PROYECTO,
@@ -12,8 +11,9 @@ import {
   proyectoAForm,
   proyectoVacio,
   puedeEditarCatalogo,
-} from '../catalogo'
-import type { ProyectoForm } from '../catalogo'
+} from '../domain/catalogo'
+import type { ProyectoForm } from '../domain/catalogo'
+import { AppShell, Button, Card, DataTable, FormField, Select, Textarea } from '../ui'
 
 export default function Proyectos() {
   const { user } = useAuth()
@@ -85,101 +85,46 @@ export default function Proyectos() {
   }
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Catálogo</p>
-          <h1>Proyectos</h1>
-        </div>
-        <Nav />
-      </header>
-
+    <AppShell eyebrow="Catálogo" title="Proyectos">
       {error && <p className="error">{error}</p>}
       {ok && <p className="ok">{ok}</p>}
 
       {puedeEditar ? (
-        <section className="card">
+        <Card>
           <h2>{editandoId == null ? 'Nuevo proyecto' : 'Editar proyecto'}</h2>
           <form className="form-grid" onSubmit={onSubmit}>
-            <label>
-              Título
-              <input
-                value={form.titulo}
-                onChange={(event) => actualizar('titulo', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Área temática
-              <input
-                value={form.areaTematica}
-                onChange={(event) => actualizar('areaTematica', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Unidad vecinal
-              <input
-                value={form.unidadVecinal}
-                onChange={(event) => actualizar('unidadVecinal', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Estado
-              <select
-                value={form.estado}
-                onChange={(event) => actualizar('estado', event.target.value)}
-              >
-                {ESTADOS_PROYECTO.map((estado) => (
-                  <option key={estado} value={estado}>
-                    {estado.replace('_', ' ')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Inicio
-              <input
-                type="date"
-                value={form.fechaInicio}
-                onChange={(event) => actualizar('fechaInicio', event.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Término
-              <input
-                type="date"
-                value={form.fechaTermino}
-                onChange={(event) => actualizar('fechaTermino', event.target.value)}
-                required
-              />
-            </label>
-            <label className="wide">
-              Descripción
-              <textarea
-                value={form.descripcion}
-                onChange={(event) => actualizar('descripcion', event.target.value)}
-                rows={3}
-                required
-              />
-            </label>
+            <FormField label="Título" value={form.titulo} onChange={(event) => actualizar('titulo', event.target.value)} required />
+            <FormField label="Área temática" value={form.areaTematica} onChange={(event) => actualizar('areaTematica', event.target.value)} required />
+            <FormField label="Unidad vecinal" value={form.unidadVecinal} onChange={(event) => actualizar('unidadVecinal', event.target.value)} required />
+            <Select
+              label="Estado"
+              data={ESTADOS_PROYECTO.map((estado) => ({ value: estado, label: estado.replace('_', ' ') }))}
+              value={form.estado}
+              onChange={(event) => actualizar('estado', event.target.value)}
+            />
+            <FormField label="Inicio" type="date" value={form.fechaInicio} onChange={(event) => actualizar('fechaInicio', event.target.value)} required />
+            <FormField label="Término" type="date" value={form.fechaTermino} onChange={(event) => actualizar('fechaTermino', event.target.value)} required />
+            <Textarea
+              label="Descripción"
+              className="wide"
+              value={form.descripcion}
+              onChange={(event) => actualizar('descripcion', event.target.value)}
+              minRows={3}
+              required
+            />
             <div className="row form-actions">
-              <button type="submit">{editandoId == null ? 'Crear proyecto' : 'Guardar cambios'}</button>
+              <Button type="submit">{editandoId == null ? 'Crear proyecto' : 'Guardar cambios'}</Button>
               {editandoId != null && (
-                <button type="button" className="ghost" onClick={cancelarEdicion}>
-                  Cancelar
-                </button>
+                <Button type="button" variant="subtle" onClick={cancelarEdicion}>Cancelar</Button>
               )}
             </div>
           </form>
-        </section>
+        </Card>
       ) : (
         <p className="muted">Solo el rol Coordinador puede crear, editar o eliminar proyectos.</p>
       )}
 
-      <section className="card">
+      <Card>
         <h2>Proyectos registrados</h2>
         {cargando ? (
           <p className="muted">Cargando…</p>
@@ -187,47 +132,27 @@ export default function Proyectos() {
           <p className="muted">Todavía no hay proyectos.</p>
         ) : (
           <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Título</th>
-                  <th>Área</th>
-                  <th>Unidad</th>
-                  <th>Inicio</th>
-                  <th>Término</th>
-                  <th>Estado</th>
-                  {puedeEditar && <th />}
+            <DataTable headers={['Título', 'Área', 'Unidad', 'Inicio', 'Término', 'Estado', ...(puedeEditar ? [''] : [])]}>
+              {proyectos.map((proyecto) => (
+                <tr key={proyecto.proyectoId}>
+                  <td>{proyecto.titulo}</td>
+                  <td>{proyecto.areaTematica}</td>
+                  <td>{proyecto.unidadVecinal}</td>
+                  <td>{formatearFecha(proyecto.fechaInicio)}</td>
+                  <td>{formatearFecha(proyecto.fechaTermino)}</td>
+                  <td>{proyecto.estado.replace('_', ' ')}</td>
+                  {puedeEditar && (
+                    <td className="row">
+                      <Button variant="subtle" size="xs" onClick={() => editar(proyecto)}>Editar</Button>
+                      <Button variant="subtle" color="red" size="xs" onClick={() => void eliminar(proyecto)}>Eliminar</Button>
+                    </td>
+                  )}
                 </tr>
-              </thead>
-              <tbody>
-                {proyectos.map((proyecto) => (
-                  <tr key={proyecto.proyectoId}>
-                    <td>{proyecto.titulo}</td>
-                    <td>{proyecto.areaTematica}</td>
-                    <td>{proyecto.unidadVecinal}</td>
-                    <td>{formatearFecha(proyecto.fechaInicio)}</td>
-                    <td>{formatearFecha(proyecto.fechaTermino)}</td>
-                    <td>{proyecto.estado.replace('_', ' ')}</td>
-                    {puedeEditar && (
-                      <td className="row">
-                        <button className="ghost small" onClick={() => editar(proyecto)}>
-                          Editar
-                        </button>
-                        <button
-                          className="ghost small danger"
-                          onClick={() => void eliminar(proyecto)}
-                        >
-                          Eliminar
-                        </button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              ))}
+            </DataTable>
           </div>
         )}
-      </section>
-    </main>
+      </Card>
+    </AppShell>
   )
 }

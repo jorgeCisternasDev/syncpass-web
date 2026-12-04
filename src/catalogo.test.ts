@@ -5,7 +5,7 @@ import {
   guardarProyecto,
   puedeEditarCatalogo,
   proyectoVacio,
-} from './catalogo'
+} from './domain/catalogo'
 
 describe('catálogo', () => {
   it('solo permite escribir al rol Coordinador', () => {

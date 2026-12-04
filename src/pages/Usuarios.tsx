@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { api } from '../api'
-import type { Usuario } from '../api'
-import { useAuth } from '../auth'
-import Nav from '../components/Nav'
+import { api } from '../data/api'
+import type { Usuario } from '../data/api'
+import { useAuth } from '../domain/auth'
+import { AppShell, Button, Card, DataTable, FormField, Select } from '../ui'
 
 const ROLES = ['Coordinador', 'Monitor', 'Asistente']
 
@@ -58,78 +58,32 @@ export default function Usuarios() {
   }
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">Administración</p>
-          <h1>Usuarios</h1>
-        </div>
-        <Nav />
-      </header>
-
+    <AppShell eyebrow="Administración" title="Usuarios">
       {error && <p className="error">{error}</p>}
       {feedback && <p className="ok">{feedback}</p>}
 
-      <section className="card">
+      <Card>
         <h2>Alta de usuario</h2>
         {hasRole('Coordinador') ? (
           <form className="form-grid" onSubmit={onCrear}>
-            <label>
-              Nombre
-              <input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-            </label>
-            <label>
-              Correo
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              Contraseña
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                minLength={8}
-                required
-              />
-            </label>
-            <label>
-              Rol
-              <select value={rol} onChange={(e) => setRol(e.target.value)}>
-                {ROLES.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="submit">Crear usuario</button>
+            <FormField label="Nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+            <FormField label="Correo" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <FormField label="Contraseña" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required />
+            <Select label="Rol" data={ROLES} value={rol} onChange={(e) => setRol(e.target.value)} />
+            <Button type="submit">Crear usuario</Button>
           </form>
         ) : (
           <p className="muted">Solo el rol Coordinador puede administrar usuarios.</p>
         )}
-      </section>
+      </Card>
 
-      <section className="card">
+      <Card>
         <h2>Usuarios registrados</h2>
         {loading ? (
           <p className="muted">Cargando…</p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Roles</th>
-                <th>Estado</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+          <div className="table-wrap">
+            <DataTable headers={['Nombre', 'Correo', 'Roles', 'Estado', '']}>
               {usuarios.map((usuario) => (
                 <tr key={usuario.id}>
                   <td>{usuario.nombre}</td>
@@ -137,8 +91,9 @@ export default function Usuarios() {
                   <td>{usuario.roles.join(', ')}</td>
                   <td>{usuario.activo ? 'Activo' : 'De baja'}</td>
                   <td className="row">
-                    <button
-                      className="ghost small"
+                    <Button
+                      variant="subtle"
+                      size="xs"
                       onClick={() =>
                         accion(usuario.activo ? 'Usuario dado de baja' : 'Usuario reactivado', () =>
                           usuario.activo ? api.darDeBaja(usuario.id) : api.darDeAlta(usuario.id),
@@ -146,20 +101,22 @@ export default function Usuarios() {
                       }
                     >
                       {usuario.activo ? 'Dar de baja' : 'Reactivar'}
-                    </button>
-                    <button
-                      className="ghost small danger"
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      color="red"
+                      size="xs"
                       onClick={() => accion('Usuario eliminado', () => api.eliminar(usuario.id))}
                     >
                       Eliminar
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
-            </tbody>
-          </table>
+            </DataTable>
+          </div>
         )}
-      </section>
-    </main>
+      </Card>
+    </AppShell>
   )
 }

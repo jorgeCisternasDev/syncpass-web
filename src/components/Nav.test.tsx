@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import Nav from './Nav'
+import Nav from '../ui/organisms/Nav'
 import { renderWithAuth } from '../test/helpers'
 
 describe('Nav', () => {

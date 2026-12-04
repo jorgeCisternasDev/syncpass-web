@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Route, Switch, useLocation } from 'wouter'
-import { useAuth } from './auth'
-import Dashboard from './pages/Dashboard'
-import Eventos from './pages/Eventos'
-import Login from './pages/Login'
-import Proyectos from './pages/Proyectos'
-import Registro from './pages/Registro'
-import Usuarios from './pages/Usuarios'
+import { useAuth } from '../domain/auth'
+import Dashboard from '../pages/Dashboard'
+import Eventos from '../pages/Eventos'
+import Login from '../pages/Login'
+import Proyectos from '../pages/Proyectos'
+import Registro from '../pages/Registro'
+import Usuarios from '../pages/Usuarios'
 
 function Guard({ children, role }: { children: ReactNode; role?: string }) {
   const { user, hasRole } = useAuth()

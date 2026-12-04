@@ -1,5 +1,5 @@
-import { api } from './api'
-import type { Evento, EventoInput, Proyecto, ProyectoInput } from './api'
+import { api } from '../data/api'
+import type { Evento, EventoInput, Proyecto, ProyectoInput } from '../data/api'
 
 export const ESTADOS_PROYECTO = ['PLANIFICADO', 'EN_CURSO', 'FINALIZADO'] as const
 

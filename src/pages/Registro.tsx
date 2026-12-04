@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'wouter'
-import { api } from '../api'
+import { api } from '../data/api'
+import { AuthShell, Button, FormField } from '../ui'
 
 export default function Registro() {
   const [nombre, setNombre] = useState('')
@@ -31,80 +32,65 @@ export default function Registro() {
 
   if (created) {
     return (
-      <main className="auth-shell">
-        <section className="card auth-card">
-          <header>
-            <p className="eyebrow">CITT · Acreditación de talleres</p>
-            <h1>Cuenta creada</h1>
-          </header>
-          <p className="muted">
-            Tu cuenta de <strong>Asistente</strong> quedó lista. Abre la app SyncPass e inicia
-            sesión con <strong>{email}</strong> para ver tu QR de identidad y tus participaciones.
-          </p>
-          <Link className="button" href="/login">
-            Volver al login
-          </Link>
-        </section>
-      </main>
+      <AuthShell>
+        <header>
+          <p className="eyebrow">CITT · Acreditación de talleres</p>
+          <h1>Cuenta creada</h1>
+        </header>
+        <p className="muted">
+          Tu cuenta de <strong>Asistente</strong> quedó lista. Abre la app SyncPass e inicia
+          sesión con <strong>{email}</strong> para ver tu QR de identidad y tus participaciones.
+        </p>
+        <Link className="button" href="/login">Volver al login</Link>
+      </AuthShell>
     )
   }
 
   return (
-    <main className="auth-shell">
-      <section className="card auth-card">
-        <header>
-          <p className="eyebrow">CITT · Acreditación de talleres</p>
-          <h1>Crear cuenta</h1>
-          <p className="muted">Regístrate como Asistente para mostrar tu QR en los talleres.</p>
-        </header>
+    <AuthShell>
+      <header>
+        <p className="eyebrow">CITT · Acreditación de talleres</p>
+        <h1>Crear cuenta</h1>
+        <p className="muted">Regístrate como Asistente para mostrar tu QR en los talleres.</p>
+      </header>
 
-        <form onSubmit={onSubmit} className="stack">
-          <label>
-            Nombre
-            <input
-              type="text"
-              value={nombre}
-              onChange={(event) => setNombre(event.target.value)}
-              autoComplete="name"
-              required
-              maxLength={120}
-            />
-          </label>
+      <form onSubmit={onSubmit} className="stack">
+        <FormField
+          label="Nombre"
+          value={nombre}
+          onChange={(event) => setNombre(event.target.value)}
+          autoComplete="name"
+          required
+          maxLength={120}
+        />
+        <FormField
+          label="Correo"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="email"
+          required
+        />
+        <FormField
+          label="Clave"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="new-password"
+          minLength={8}
+          required
+        />
 
-          <label>
-            Correo
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-              required
-            />
-          </label>
+        {error && <p className="error">{error}</p>}
 
-          <label>
-            Clave
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-          </label>
+        <Button type="submit" disabled={loading}>
+          {loading ? 'Creando cuenta…' : 'Crear cuenta'}
+        </Button>
+      </form>
 
-          {error && <p className="error">{error}</p>}
-
-          <button type="submit" disabled={loading}>
-            {loading ? 'Creando cuenta…' : 'Crear cuenta'}
-          </button>
-        </form>
-
-        <footer className="muted small">
-          ¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link>
-        </footer>
-      </section>
-    </main>
+      <footer className="muted small">
+        ¿Ya tienes cuenta? <Link href="/login">Inicia sesión</Link>
+      </footer>
+    </AuthShell>
   )
 }
